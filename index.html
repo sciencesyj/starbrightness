@@ -432,10 +432,10 @@ $('download').onclick=()=>{
  if(state.trend&&fit())label('━ 실험 추세선',315,796,'bold 23px','#7543bc');
  if(state.showTheory)label('━ 이론 곡선',612,796,'bold 23px','#a55d11');
  box(60,842,854,165,'#f4effa');
- label('같은 광원의 밝기와 거리',84,883,'bold 24px','#44346c');
- drawInverseFormula(c,84,904,24);
- label('평균 오차율  '+errorPercent().toFixed(1)+'%',445,932,'bold 28px','#785118');
- label('측정값 '+state.data.length+'개 · 기준 거리 '+state.reference.cm.toFixed(1)+' cm',445,975,'21px','#554966');
+ label('같은 광원의 밝기와 거리',84,883,'bold 20px','#44346c');
+ drawInverseFormula(c,84,904,20);
+ label('평균 오차율  '+errorPercent().toFixed(1)+'%',445,932,'bold 22px','#785118');
+ label('측정값 '+state.data.length+'개 · 기준 거리 '+state.reference.cm.toFixed(1)+' cm',445,975,'18px','#554966');
  label('탐구 결과 분석',1004,223,'bold 32px','#423366');
  const sections=[
   {title:'밝기와 거리의 관계',text:$('relationship').value},
@@ -443,27 +443,35 @@ $('download').onclick=()=>{
   {title:'오차를 줄일 수 있는 방법',text:$('errorMethod').value}
  ];
  if(state.reviewed){
-  sections.push({title:'참고 설명 · 오차 원인',text:CONFIG.errorExamples.join('  ·  ')});
-  sections.push({title:'참고 설명 · 개선 방법',text:CONFIG.improvementExamples.join('  ·  ')});
+  sections.push({reference:true,title:'참고 설명 · 오차 원인',text:CONFIG.errorExamples.join('  ·  ')});
+  sections.push({reference:true,title:'참고 설명 · 개선 방법',text:CONFIG.improvementExamples.join('  ·  ')});
  }
  // 학생 답변 전체를 한 슬라이드에 담도록 실제 글자 너비에 맞춰 줄을 나눕니다.
- let size=30, step, needed;
+ let size=36, needed;
  do{
-  c.font=size+'px system-ui';step=Math.ceil(size*1.42);
   for(const section of sections){
+   const secondary=section.reference||!section.text.trim();
+   section.size=secondary?Math.min(17,Math.floor(size*0.72)):size;
+   section.font=(secondary?'':'600 ')+section.size+'px';
+   section.step=Math.ceil(section.size*1.4);
+   section.spacing=section.reference?30:50;
+   c.font=section.font+' system-ui';
    const content=section.text.trim().replace(/\s+/g,' ')||'아직 작성하지 않았어요.';
    section.lines=wrapReportText(c,content,840);
   }
-  needed=sections.reduce((sum,section)=>sum+57+section.lines.length*step,0);
+  needed=sections.reduce((sum,section)=>sum+section.spacing+section.lines.length*section.step,0);
   if(needed<=770)break;
   size--;
  }while(size>0);
  let y=274;
  for(const section of sections){
-  label(section.title,1007,y,'bold 25px','#573a88');
-  y+=12;
-  for(const line of section.lines){y+=step;label(line,1007,y,size+'px','#302b41');}
-  y+=45;
+  label(section.title,1007,y,section.reference?'bold 17px':'bold 21px',section.reference?'#60586a':'#573a88');
+  y+=6;
+  for(const line of section.lines){
+   y+=section.step;
+   label(line,1007,y,section.font,section.reference?'#60586a':'#282237');
+  }
+  y+=section.spacing-6;
  }
  out.toBlob(blob=>{if(blob)downloadBlob(blob,'별과우주_별의밝기와거리_실험결과.png');},'image/png');
 };
